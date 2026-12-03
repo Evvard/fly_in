@@ -1,4 +1,4 @@
-"""Point d'entrée principal de la simulation Fly-in."""
+"""Main entry point for the Fly-in simulation."""
 
 import sys
 
@@ -29,7 +29,7 @@ class Application:
     """Lit les arguments et coordonne le parsing, le calcul et l'affichage."""
 
     def colorize_move(self, move: str, graph: Graph) -> str:
-        """Colorie un mouvement selon la couleur ou le type de destination."""
+        """Color a movement according to the destination color or type."""
         dest_name = move.split("-")[-1]
         zone = graph.zones[dest_name]
         color = zone.color or DEFAULT_COLORS[zone.zone_type]
@@ -37,7 +37,7 @@ class Application:
         return f"{code}{move}{RESET}"
 
     def run(self) -> int:
-        """Lance la simulation et retourne le code de sortie du programme."""
+        """Run the simulation and return the program's exit code."""
         if len(sys.argv) != 2:
             print("Usage: python src/main.py <map_file>", file=sys.stderr)
             return 2

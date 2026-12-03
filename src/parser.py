@@ -4,7 +4,7 @@ from typing import Dict, List, Optional, Set, Tuple, TypedDict
 
 
 class ZoneData(TypedDict):
-    """Décrit une zone en conservant son format dictionnaire."""
+    """Describe a zone while preserving its dictionary format."""
 
     x: int
     y: int
@@ -19,10 +19,10 @@ ConnectionData = TypedDict(
 
 
 class ParsingValidation:
-    """Stocke une carte et vérifie sa syntaxe lors de la lecture."""
+    """Store a map and validate its syntax while reading it."""
 
     def __init__(self) -> None:
-        """Initialise les données d'une carte vide."""
+        """Initialize the data for an empty map."""
         self.nb_drone: int = 0
         self.zones: Dict[str, ZoneData] = {}
         self.connections: List[ConnectionData] = []
@@ -33,12 +33,12 @@ class ParsingValidation:
         """Lit une carte UTF-8 et localise les erreurs de syntaxe.
 
         Args:
-            filepath: Chemin du fichier à lire.
+            filepath: Path to the file to read.
 
         Raises:
             ValueError: Si la carte ne respecte pas le format du sujet.
-            OSError: Si le fichier ne peut pas être ouvert ou lu.
-            UnicodeError: Si le fichier n'est pas encodé en UTF-8.
+            OSError: If the file cannot be opened or read.
+            UnicodeError: If the file is not encoded in UTF-8.
         """
         self.nb_drone = 0
         self.zones = {}
@@ -56,7 +56,7 @@ class ParsingValidation:
                 if ":" not in line:
                     raise ValueError(f"Line {num}: missing ':'")
                 key, val = [x.strip() for x in line.split(":", 1)]
-                # Le bloc de métadonnées vient après les champs obligatoires.
+                # The metadata block comes after the required fields.
                 field_count = 3 if key in {
                     "start_hub", "end_hub", "hub"
                 } else 1
@@ -65,7 +65,7 @@ class ParsingValidation:
                 raw_meta = (
                     fields[field_count] if len(fields) > field_count else ""
                 )
-                # Métadonnées facultatives dans un unique bloc de crochets.
+                # Optional metadata in a single bracketed block.
                 meta: Dict[str, str] = {}
                 if raw_meta:
                     if (
@@ -86,7 +86,7 @@ class ParsingValidation:
                                 f"Line {num}: duplicate metadata '{k}'"
                             )
                         meta[k] = v
-                # Nombre de drones, sur la première ligne utile.
+                # Number of drones, on the first meaningful line.
                 if self.nb_drone == 0:
                     self._validate_meta(meta, set(), num)
                     if (
@@ -96,7 +96,7 @@ class ParsingValidation:
                     ):
                         raise ValueError(f"Line {num}: invalid nb_drones")
                     self.nb_drone = int(val)
-                # Zones et capacités d'occupation.
+                # Zones and occupancy capacities.
                 elif key in {"start_hub", "end_hub", "hub"}:
                     self._validate_meta(
                         meta,
@@ -145,7 +145,7 @@ class ParsingValidation:
                         "color": meta.get("color"),
                         "max_drones": max_d,
                     }
-                # Connexions bidirectionnelles, sans doublons.
+                # Bidirectional connections, without duplicates.
                 elif key == "connection":
                     self._validate_meta(meta, {"max_link_capacity"}, num)
                     if val.count("-") != 1:
@@ -181,7 +181,7 @@ class ParsingValidation:
         num: int,
         ignore_max_drones: bool = False,
     ) -> None:
-        """Valide les métadonnées et ignore la capacité de départ/arrivée."""
+        """Validate metadata and ignore the start/end capacity."""
         for k, v in meta.items():
             if k not in allowed_keys or not v:
                 raise ValueError(
